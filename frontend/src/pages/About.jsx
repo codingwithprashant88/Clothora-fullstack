@@ -5,64 +5,135 @@ import NewsLetters from "../components/NewsLetters";
 
 function About() {
   return (
-    <div>
-      <div className="text-2xl text-center pt-8 border-t">
+    <div className="bg-white dark:bg-gray-950 text-gray-800 dark:text-gray-100 transition-colors duration-300">
+
+      {/* Page Heading */}
+      <div className="text-2xl text-center pt-10 border-t border-gray-200 dark:border-gray-800">
         <Tilte text1={"ABOUT"} text2={"CLOTHORA"} />
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">
+          Discover the story behind your everyday style.
+        </p>
       </div>
 
-      <div className="my-10 flex flex-col md:flex-row gap-16">
-        <img className="w-full md:max-w-[450px]" src={assets.about} alt="" />
-        <div className="flex flex-col justify-center gap-6 md:w-2/4 text-gray-600">
-          <p>
-            Welcome to Clothora, your destination for modern, stylish, and
-            affordable fashion for both men and women. At Clothora, we believe
-            that fashion is more than just clothing — it’s a way to express your
-            personality and confidence.{" "}
-          </p>
-          <p>
-            Our mission is to bring you the latest trends, high-quality fabrics,
-            and comfortable styles that fit perfectly into your everyday life.
-            Whether you are looking for casual outfits, trendy collections, or
-            timeless fashion pieces, Clothora has something for everyone.
-          </p>
-          <b className="text-gray-800">Our Mission</b>
-          <p>
-            At Clothora, our mission is to make fashion simple, stylish, and
-            accessible for everyone. We aim to provide high-quality clothing for
-            both men and women that combines modern trends, comfort, and
-            affordability.
-          </p>
+      {/* About Section */}
+      <div className="my-14 flex flex-col md:flex-row items-center gap-10 lg:gap-16">
+
+        {/* About Image */}
+        <div className="w-full md:w-1/2 overflow-hidden rounded-xl">
+          <img
+            className="w-full h-[320px] sm:h-[400px] md:h-[450px] object-cover hover:scale-105 transition-transform duration-700"
+            src={assets.about}
+            alt="Clothora fashion collection"
+          />
         </div>
-      </div>
-      <div className="text-xl py-4">
-        <Tilte text1={"WHY"} text2={"CHOOSE US"} />
+
+        {/* About Content */}
+        <div className="flex flex-col justify-center gap-5 md:w-1/2 text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-7">
+
+          <span className="text-xs font-semibold tracking-[3px] uppercase text-gray-400 dark:text-gray-500">
+            Who We Are
+          </span>
+
+          <h2 className="text-2xl sm:text-3xl prata-regular text-gray-900 dark:text-white leading-snug">
+            Fashion That Reflects Your Personality.
+          </h2>
+
+          <p>
+            Welcome to Clothora, where modern fashion meets everyday comfort.
+            We believe that what you wear is more than just an outfit — it is
+            an expression of your personality, confidence, and individuality.
+          </p>
+
+          <p>
+            From effortless everyday essentials to statement-making styles,
+            our collections are thoughtfully selected to help you look good
+            and feel confident on every occasion.
+          </p>
+
+          <div className="border-l-2 border-black dark:border-white pl-5 mt-2">
+            <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+              Our Mission
+            </h3>
+            <p>
+              Our mission is to make fashion accessible, comfortable, and
+              inspiring. We bring together contemporary designs, quality
+              materials, and affordable choices to make your shopping
+              experience simple and enjoyable.
+            </p>
+          </div>
+
+        </div>
       </div>
 
-      <div className="flex flex-col md:flex-row text-sm mb-20">
-        <div className="border px-10 md:px-16 py-8 sm:py-20 flex flex-col gap-5">
-          <b>Latest Fashion Trends:</b>
-          <p className="text-gray-500">
-            At Clothora, we bring you the newest and most stylish clothing
-            collections for both men and women so you can stay updated with
-            modern fashion.
+      {/* Why Choose Us */}
+      <div className="py-8 border-t border-gray-200 dark:border-gray-800">
+
+        <div className="text-xl text-center mb-10">
+          <Tilte text1={"WHY"} text2={"CHOOSE US"} />
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">
+            More than fashion, a better shopping experience.
           </p>
         </div>
-        <div className="border px-10 md:px-16 py-8 sm:py-20 flex flex-col gap-5">
-          <b>High-Quality Products:</b>
-          <p className="text-gray-500">
-            We focus on quality fabrics and comfortable designs that look great
-            and feel even better.
-          </p>
-        </div>
-        <div className="border px-10 md:px-16 py-8 sm:py-20 flex flex-col gap-5">
-          <b>Affordable Prices:</b>
-          <p className="text-gray-500">
-            Fashion should be for everyone. That’s why we offer stylish clothing
-            at prices that fit your budget.
-          </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-20">
+
+          {/* Card 1 */}
+          <div className="group border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-8 py-10 sm:py-14 flex flex-col gap-5 hover:bg-[#f8f7f4] dark:hover:bg-gray-800 transition-all duration-300 rounded-lg">
+
+            <span className="text-xs tracking-[3px] text-gray-400 dark:text-gray-500">
+              01 / STYLE
+            </span>
+
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              Trend-Driven Collections
+            </h3>
+
+            <p className="text-sm leading-7 text-gray-500 dark:text-gray-400">
+              Explore thoughtfully selected styles inspired by modern trends
+              and designed to keep your wardrobe fresh and versatile.
+            </p>
+          </div>
+
+          {/* Card 2 */}
+          <div className="group border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-8 py-10 sm:py-14 flex flex-col gap-5 hover:bg-[#f8f7f4] dark:hover:bg-gray-800 transition-all duration-300 rounded-lg">
+
+            <span className="text-xs tracking-[3px] text-gray-400 dark:text-gray-500">
+              02 / QUALITY
+            </span>
+
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              Comfort Meets Quality
+            </h3>
+
+            <p className="text-sm leading-7 text-gray-500 dark:text-gray-400">
+              We value comfort just as much as appearance, bringing you
+              clothing choices made for confidence and everyday wear.
+            </p>
+          </div>
+
+          {/* Card 3 */}
+          <div className="group border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-8 py-10 sm:py-14 flex flex-col gap-5 hover:bg-[#f8f7f4] dark:hover:bg-gray-800 transition-all duration-300 rounded-lg">
+
+            <span className="text-xs tracking-[3px] text-gray-400 dark:text-gray-500">
+              03 / VALUE
+            </span>
+
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+              Fashion Within Reach
+            </h3>
+
+            <p className="text-sm leading-7 text-gray-500 dark:text-gray-400">
+              Discover versatile fashion at accessible prices, making it
+              easier to find something that suits your style and budget.
+            </p>
+          </div>
+
         </div>
       </div>
+
+      {/* Newsletter */}
       <NewsLetters />
+
     </div>
   );
 }

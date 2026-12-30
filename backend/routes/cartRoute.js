@@ -1,12 +1,12 @@
 import express from 'express'
 import { addToCart, updateToCart, getToCart } from '../controllers/cartController.js'
-import authUser from '../middleware/cartAuth.js';
+import cartUser from '../middleware/cartAuth.js';
 
 const cartRoute = express.Router();
 
-cartRoute.post('/add', authUser ,addToCart);
-cartRoute.post('/update', authUser ,updateToCart);
-cartRoute.post('/get', authUser ,getToCart);
+cartRoute.post('/add', cartUser ,addToCart);
+cartRoute.post('/update', cartUser ,updateToCart);
+cartRoute.post('/get', cartUser ,getToCart);
 
 
 export default cartRoute;

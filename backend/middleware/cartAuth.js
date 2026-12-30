@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-const authUser = async (req, res, next) => {
+const cartUser = async (req, res, next) => {
   const { token } = req.headers;
 
   if (!token) {
@@ -19,4 +19,4 @@ const authUser = async (req, res, next) => {
   }
 };
 
-export default authUser;
+export default cartUser;

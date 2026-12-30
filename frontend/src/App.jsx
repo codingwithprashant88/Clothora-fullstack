@@ -14,6 +14,7 @@ import SearchBar from "./components/SearchBar";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Contact from "./pages/Contact";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -23,7 +24,7 @@ function App() {
       <SearchBar/>
       <Routes>
         <Route path="/" element={<Home/>}/>
-        <Route path="/collaction" element={<Collection/>}/>
+        <Route path="/collection" element={<Collection/>}/>
         <Route path="/About" element={<About/>}/>
         <Route path="/Contact" element={<Contact/>}/>
         <Route path="/Orders" element={<Orders/>}/>
@@ -31,6 +32,7 @@ function App() {
         <Route path="/Product/:productId" element={<Product/>}/>
         <Route path="/Login" element={<Login/>}/>
         <Route path="/place-order" element={<PlaceOrder/>}/>
+        <Route path="/profile" element={<Profile/>}/>
       </Routes>
       <Footer/>
     </div>

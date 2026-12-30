@@ -76,6 +76,39 @@ const signupUser = async (req, res) => {
   }
 };
 
+// Get User
+
+const getUser = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    const user = await userModel.findById(userId).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      user: {
+        name: user.name,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+
 //Route for admin login
 
 const adminLogin = async (req, res) => {
@@ -96,6 +129,4 @@ const adminLogin = async (req, res) => {
   }
 };
 
-
-
-export { loginUser, signupUser, adminLogin };
+export { loginUser, signupUser, adminLogin, getUser };

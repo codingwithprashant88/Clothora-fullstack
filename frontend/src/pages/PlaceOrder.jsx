@@ -12,7 +12,6 @@ function PlaceOrder() {
     backendUrl,
     token,
     cartItems,
-    setCartAmount,
     getCartAmount,
     delivery_fee,
     product,
@@ -20,6 +19,7 @@ function PlaceOrder() {
   } = useContext(ShopContext);
 
   const [method, setMethod] = useState("cod");
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -34,23 +34,27 @@ function PlaceOrder() {
   });
 
   const onChangeHandler = (e) => {
-    const name = e.target.name;
-    const value = e.target.value;
-
+    const { name, value } = e.target;
     setFormData((data) => ({ ...data, [name]: value }));
   };
 
   const onSubmithandler = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
     try {
-      let orderItems = [];
+      setLoading(true);
+
+      const orderItems = [];
 
       for (const items in cartItems) {
         for (const size in cartItems[items]) {
           if (cartItems[items][size] > 0) {
             const itemInfo = structuredClone(
-              product.find((product) => product._id === items),
+              product.find((p) => p._id === items)
             );
+
             if (itemInfo) {
               itemInfo.size = size;
               itemInfo.quantity = cartItems[items][size];
@@ -60,225 +64,359 @@ function PlaceOrder() {
         }
       }
 
-      let orderData = {
+      if (orderItems.length === 0) {
+        toast.error("Your shopping bag is empty.");
+        return;
+      }
+
+      const orderData = {
         address: formData,
         items: orderItems,
         amount: getCartAmount() + delivery_fee,
       };
 
       switch (method) {
-        // APi calls for COD
-
-        case "cod":
+        case "cod": {
           const response = await axios.post(
-            backendUrl + "/api/order/place",  //API call
+            backendUrl + "/api/order/place",
             orderData,
-            { headers: { token } },
+            { headers: { token } }
           );
 
           if (response.data.success) {
             setCartItems({});
-            toast.success(response.data.message)
+            toast.success(response.data.message);
             navigate("/orders");
-
           } else {
             toast.error(response.data.message);
           }
           break;
+        }
 
         default:
+          toast.info("This payment method is not available yet.");
           break;
       }
     } catch (error) {
       console.log(error);
-      toast.error(error.message)
-      
+      toast.error(
+        error.response?.data?.message || "Unable to place your order."
+      );
+    } finally {
+      setLoading(false);
     }
   };
+
+  const inputClass =
+    "w-full px-4 py-3 text-sm rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-black dark:focus:border-white";
+
+  const paymentMethods = [
+    { id: "paypal", name: "PayPal", image: assets.paypal, imageClass: "h-9" },
+    { id: "payoneer", name: "Payoneer", image: assets.payoneer, imageClass: "h-10" },
+    { id: "phonepay", name: "PhonePe", image: assets.phonepay, imageClass: "h-11" },
+    { id: "apple", name: "Apple Pay", image: assets.apple, imageClass: "h-11" },
+    { id: "gpay", name: "Google Pay", image: assets.gpay, imageClass: "h-8" },
+  ];
 
   return (
     <form
       onSubmit={onSubmithandler}
-      className="flex flex-col sm:flex-row justify-between gap-10 pt-8 sm:pt-14 min-h-[80vh] border-t"
+      className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300"
     >
-      {/* Left Side - Delivery Form */}
-      <div className="flex flex-col gap-4 w-full sm:max-w-[500px]">
-        <div className="text-2xl mb-4">
-          <Tilte text1={"DELIVERY"} text2={"INFORMATION"} />
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+
+        {/* Page Heading */}
+        <div className="text-center mb-12">
+          <Tilte text1={"SECURE"} text2={"CHECKOUT"} />
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-3">
+            Almost there! Complete your details to get your order delivered.
+          </p>
         </div>
 
-        {/* Name */}
-        <div className="flex gap-3">
-          <input
-            required
-            onChange={onChangeHandler}
-            name="firstName"
-            value={formData.firstName}
-            className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-            type="text"
-            placeholder="First name"
-          />
-          <input
-            required
-            onChange={onChangeHandler}
-            name="lastName"
-            value={formData.lastName}
-            className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-            type="text"
-            placeholder="Last name"
-          />
-        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-10 lg:gap-16">
 
-        {/* Email */}
-        <input
-          required
-          onChange={onChangeHandler}
-          name="email"
-          value={formData.email}
-          className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-          type="email"
-          placeholder="Email address"
-        />
+          {/* LEFT SIDE - DELIVERY INFORMATION */}
+          <div>
+            <div className="mb-7">
+              <span className="text-xs tracking-[3px] font-semibold text-gray-400 dark:text-gray-500">
+                STEP 01
+              </span>
 
-        {/* Street */}
-        <input
-          required
-          onChange={onChangeHandler}
-          name="street"
-          value={formData.street}
-          className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-          type="text"
-          placeholder="Street"
-        />
+              <h2 className="text-xl sm:text-2xl font-semibold mt-2">
+                Delivery Information
+              </h2>
 
-        {/* City & State */}
-        <div className="flex gap-3">
-          <input
-            required
-            onChange={onChangeHandler}
-            name="city"
-            value={formData.city}
-            className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-            type="text"
-            placeholder="City"
-          />
-          <input
-            onChange={onChangeHandler}
-            name="state"
-            value={formData.state}
-            className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-            type="text"
-            placeholder="State"
-          />
-        </div>
-
-        {/* Zip & Country */}
-        <div className="flex gap-3">
-          <input
-            required
-            onChange={onChangeHandler}
-            name="zipCode"
-            value={formData.zipCode}
-            className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-            type="number"
-            placeholder="Zip code"
-          />
-          <input
-            required
-            onChange={onChangeHandler}
-            name="country"
-            value={formData.country}
-            className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-            type="text"
-            placeholder="Country"
-          />
-        </div>
-
-        {/* Phone */}
-        <input
-          required
-          onChange={onChangeHandler}
-          name="phone"
-          value={formData.phone}
-          className="border border-gray-300 rounded-lg py-2 px-4 w-full focus:outline-none focus:border-black"
-          type="number"
-          placeholder="Phone number"
-        />
-      </div>
-
-      {/*-------------Right Side---------------- */}
-      <div className="mt-8">
-        <div className="mt-8 min-w-80">
-          <CartTotal />
-        </div>
-        <div className="mt-12">
-          <Tilte text1={"PAYMENT"} text2={"METHOD"} />
-          {/*---------------Payment Method Section------------------*/}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 gap-y-2">
-            <div
-              onClick={() => setMethod("paypal")}
-              className="flex items-center gap-3 border p-2 px-3 cursor-pointer"
-            >
-              <p
-                className={`min-w-3.5 h-3.5 border rounded-full ${method === "paypal" ? "bg-green-500" : ""}`}
-              ></p>
-              <img className="h-10 mx-4" src={assets.paypal} alt="" />
-            </div>
-            <div
-              onClick={() => setMethod("payoneer")}
-              className="flex items-center gap-3 border p-2 px-3 cursor-pointer"
-            >
-              <p
-                className={`min-w-3.5 h-3.5 border rounded-full ${method === "payoneer" ? "bg-green-500" : ""}`}
-              ></p>
-              <img className="h-12 mx-4" src={assets.payoneer} alt="" />
-            </div>
-            <div
-              onClick={() => setMethod("phonepay")}
-              className="flex items-center gap-3 border p-2 px-3 cursor-pointer"
-            >
-              <p
-                className={`min-w-3.5 h-3.5 border rounded-full ${method === "phonepay" ? "bg-green-500" : ""}`}
-              ></p>
-              <img className="h-14 mx-4" src={assets.phonepay} alt="" />
-            </div>
-            <div
-              onClick={() => setMethod("apple")}
-              className="flex items-center gap-3 border p-2 px-3 cursor-pointer"
-            >
-              <p
-                className={`min-w-3.5 h-3.5 border rounded-full ${method === "apple" ? "bg-green-500" : ""}`}
-              ></p>
-              <img className="h-14 mx-4" src={assets.apple} alt="" />
-            </div>
-            <div
-              onClick={() => setMethod("gpay")}
-              className="flex items-center gap-3 border p-2 px-3 cursor-pointer"
-            >
-              <p
-                className={`min-w-3.5 h-3.5 border rounded-full ${method === "gpay" ? "bg-green-500" : ""}`}
-              ></p>
-              <img className="h-8 mx-4" src={assets.gpay} alt="" />
-            </div>
-            <div
-              onClick={() => setMethod("cod")}
-              className="flex items-center gap-3 border p-2 px-3 cursor-pointer"
-            >
-              <p
-                className={`min-w-3.5 h-3.5 border rounded-full ${method === "cod" ? "bg-green-500" : ""}`}
-              ></p>
-              <p className="text-gray-500 text-sm font-medium mx-4">
-                CASH ON DELIVERY
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                Enter your details so we know where to deliver your order.
               </p>
             </div>
+
+            <div className="bg-[#f8f7f4] dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-5 sm:p-7">
+
+              {/* Full Name */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                    First Name *
+                  </label>
+                  <input
+                    required
+                    onChange={onChangeHandler}
+                    name="firstName"
+                    value={formData.firstName}
+                    className={inputClass}
+                    type="text"
+                    placeholder="Enter first name"
+                    autoComplete="given-name"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                    Last Name *
+                  </label>
+                  <input
+                    required
+                    onChange={onChangeHandler}
+                    name="lastName"
+                    value={formData.lastName}
+                    className={inputClass}
+                    type="text"
+                    placeholder="Enter last name"
+                    autoComplete="family-name"
+                  />
+                </div>
+              </div>
+
+              {/* Email */}
+              <div className="mb-4">
+                <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                  Email Address *
+                </label>
+                <input
+                  required
+                  onChange={onChangeHandler}
+                  name="email"
+                  value={formData.email}
+                  className={inputClass}
+                  type="email"
+                  placeholder="example@email.com"
+                  autoComplete="email"
+                />
+              </div>
+
+              {/* Street */}
+              <div className="mb-4">
+                <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                  Street Address *
+                </label>
+                <input
+                  required
+                  onChange={onChangeHandler}
+                  name="street"
+                  value={formData.street}
+                  className={inputClass}
+                  type="text"
+                  placeholder="House number, street name"
+                  autoComplete="street-address"
+                />
+              </div>
+
+              {/* City & State */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                    City *
+                  </label>
+                  <input
+                    required
+                    onChange={onChangeHandler}
+                    name="city"
+                    value={formData.city}
+                    className={inputClass}
+                    type="text"
+                    placeholder="Your city"
+                    autoComplete="address-level2"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                    State
+                  </label>
+                  <input
+                    onChange={onChangeHandler}
+                    name="state"
+                    value={formData.state}
+                    className={inputClass}
+                    type="text"
+                    placeholder="Your state"
+                    autoComplete="address-level1"
+                  />
+                </div>
+              </div>
+
+              {/* Zip & Country */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div>
+                  <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                    ZIP / Postal Code *
+                  </label>
+                  <input
+                    required
+                    onChange={onChangeHandler}
+                    name="zipCode"
+                    value={formData.zipCode}
+                    className={inputClass}
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Postal code"
+                    autoComplete="postal-code"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                    Country *
+                  </label>
+                  <input
+                    required
+                    onChange={onChangeHandler}
+                    name="country"
+                    value={formData.country}
+                    className={inputClass}
+                    type="text"
+                    placeholder="Your country"
+                    autoComplete="country-name"
+                  />
+                </div>
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label className="block text-xs font-medium mb-2 text-gray-600 dark:text-gray-400">
+                  Phone Number *
+                </label>
+                <input
+                  required
+                  onChange={onChangeHandler}
+                  name="phone"
+                  value={formData.phone}
+                  className={inputClass}
+                  type="tel"
+                  placeholder="Enter phone number"
+                  autoComplete="tel"
+                />
+              </div>
+            </div>
           </div>
-          <div className="w-full text-end mt-8">
-            <button
-              type="submit"
-              className="bg-black text-white px-16 py-3 text-sm active:bg-black/50 "
-            >
-              PLACE ORDER
-            </button>
+
+          {/* RIGHT SIDE */}
+          <div className="flex flex-col gap-8">
+
+            {/* ORDER SUMMARY */}
+            <div>
+              <div className="mb-6">
+                <span className="text-xs tracking-[3px] font-semibold text-gray-400 dark:text-gray-500">
+                  YOUR PURCHASE
+                </span>
+
+                <h2 className="text-xl sm:text-2xl font-semibold mt-2">
+                  Order Summary
+                </h2>
+              </div>
+
+              <div className="bg-[#f8f7f4] dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-5 sm:p-7">
+                <CartTotal />
+              </div>
+            </div>
+
+            {/* PAYMENT METHOD */}
+            <div>
+              <div className="mb-6">
+                <span className="text-xs tracking-[3px] font-semibold text-gray-400 dark:text-gray-500">
+                  STEP 02
+                </span>
+
+                <h2 className="text-xl sm:text-2xl font-semibold mt-2">
+                  Payment Method
+                </h2>
+
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
+                  Choose how you would like to pay for your order.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+
+                {paymentMethods.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setMethod(item.id)}
+                    className={`min-h-[85px] flex flex-col items-center justify-center gap-2 rounded-lg border p-3 transition-all duration-200 ${
+                      method === item.id
+                        ? "border-black dark:border-white bg-gray-100 dark:bg-gray-800"
+                        : "border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-gray-500 dark:hover:border-gray-500"
+                    }`}
+                  >
+                    <img
+                      className={`${item.imageClass} max-w-full object-contain`}
+                      src={item.image}
+                      alt={item.name}
+                    />
+
+                    <span className="text-[11px] font-medium text-gray-600 dark:text-gray-300">
+                      {item.name}
+                    </span>
+
+                    {method === item.id && (
+                      <span className="text-[10px] text-green-600 dark:text-green-400 font-semibold">
+                        SELECTED
+                      </span>
+                    )}
+                  </button>
+                ))}
+
+                {/* COD */}
+                <button
+                  type="button"
+                  onClick={() => setMethod("cod")}
+                  className={`min-h-[85px] flex flex-col items-center justify-center gap-2 rounded-lg border p-3 transition-all duration-200 ${
+                    method === "cod"
+                      ? "border-black dark:border-white bg-gray-100 dark:bg-gray-800"
+                      : "border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:border-gray-500 dark:hover:border-gray-500"
+                  }`}
+                >
+                  <span className="text-xs font-bold tracking-wider">
+                    COD
+                  </span>
+
+                  <span className="text-[11px] font-medium text-gray-600 dark:text-gray-300">
+                    Cash on Delivery
+                  </span>
+
+                  {method === "cod" && (
+                    <span className="text-[10px] text-green-600 dark:text-green-400 font-semibold">
+                      SELECTED
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Place Order Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full mt-7 py-4 rounded-lg bg-black dark:bg-white text-white dark:text-black text-xs font-semibold tracking-[2px] hover:bg-gray-800 dark:hover:bg-gray-200 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {loading ? "PROCESSING YOUR ORDER..." : "PLACE ORDER"}
+              </button>
+
+              <p className="text-center text-xs text-gray-500 dark:text-gray-400 mt-4">
+                Thank you for choosing Clothora. We appreciate your order.
+              </p>
+            </div>
           </div>
         </div>
       </div>

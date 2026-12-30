@@ -135,18 +135,6 @@ const ShopContextProvider = (props) => {
     }
   }, []);
 
-  // useEffect(() => {
-  //   const storedCart = localStorage.getItem("cartItem");
-
-  //   if (storedCart) {
-  //     setCartItems(JSON.parse(storedCart));
-  //   }
-  // }, []);
-
-  // useEffect(() => {
-  //   localStorage.setItem("cartItem", JSON.stringify(cartItems));
-  // }, [cartItems]);
-
   const value = {
     product,
     currency,

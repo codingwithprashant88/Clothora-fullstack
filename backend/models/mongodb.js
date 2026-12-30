@@ -9,7 +9,7 @@ const connectDB = async () => {
         
     })
 
-    await mongoose.connect(`${process.env.MONGODB_URL}ecommerce`)
+    await mongoose.connect(`${process.env.MONGODB_URL}`)
 }
 
 

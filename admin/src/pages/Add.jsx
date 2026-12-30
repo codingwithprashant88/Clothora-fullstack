@@ -79,7 +79,7 @@ function Add({ token }) {
               alt=""
             />
             <input
-              onClick={(e) => setImage1(e.target.files[0])}
+              onChange={(e) => setImage1(e.target.files[0])}
               type="file"
               id="image1"
               hidden
@@ -95,7 +95,7 @@ function Add({ token }) {
               alt=""
             />
             <input
-              onClick={(e) => setImage2(e.target.files[0])}
+              onChange={(e) => setImage2(e.target.files[0])}
               type="file"
               id="image2"
               hidden
@@ -111,7 +111,7 @@ function Add({ token }) {
               alt=""
             />
             <input
-              onClick={(e) => setImage3(e.target.files[0])}
+              onChange={(e) => setImage3(e.target.files[0])}
               type="file"
               id="image3"
               hidden
@@ -127,7 +127,7 @@ function Add({ token }) {
               alt=""
             />
             <input
-              onClick={(e) => setImage4(e.target.files[0])}
+              onChange={(e) => setImage4(e.target.files[0])}
               type="file"
               id="image4"
               hidden

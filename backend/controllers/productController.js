@@ -6,6 +6,8 @@ import productModel from "../models/productModel.js";
 // Function for add product
 const addProduct = async (req, res) => {
   try {
+    console.log("BODY:", req.body);
+    console.log("FILES:", req.files);
     const {
       name,
       description,
@@ -61,7 +63,7 @@ const addProduct = async (req, res) => {
 // // Function for list product
 const listProduct = async (req, res) => {
   try {
-    const product = await productModel.find({});
+    const product = await productModel.find({}).sort({date: -1});
     res.status(200).json({ success: true, product });
   } catch (error) {
     console.log(error);
